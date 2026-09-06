@@ -1,9 +1,11 @@
 package kono.ceu.gtconsolidate.common.metatileentities.multi.steam;
 
+import java.util.ArrayList;
 import java.util.List;
 
 import net.minecraft.block.state.IBlockState;
 import net.minecraft.client.resources.I18n;
+import net.minecraft.init.Blocks;
 import net.minecraft.item.ItemStack;
 import net.minecraft.util.EnumParticleTypes;
 import net.minecraft.util.ResourceLocation;
@@ -18,7 +20,6 @@ import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
 import gregtech.api.GTValues;
-import gregtech.api.capability.impl.SteamMultiWorkable;
 import gregtech.api.metatileentity.MetaTileEntity;
 import gregtech.api.metatileentity.interfaces.IGregTechTileEntity;
 import gregtech.api.metatileentity.multiblock.IMultiblockPart;
@@ -27,7 +28,6 @@ import gregtech.api.metatileentity.multiblock.ParallelLogicType;
 import gregtech.api.metatileentity.multiblock.RecipeMapSteamMultiblockController;
 import gregtech.api.pattern.BlockPattern;
 import gregtech.api.pattern.FactoryBlockPattern;
-import gregtech.api.recipes.RecipeBuilder;
 import gregtech.api.recipes.RecipeMaps;
 import gregtech.api.util.TextComponentUtil;
 import gregtech.api.util.TextFormattingUtil;
@@ -36,10 +36,13 @@ import gregtech.client.renderer.ICubeRenderer;
 import gregtech.client.renderer.texture.Textures;
 import gregtech.client.utils.TooltipHelper;
 import gregtech.common.ConfigHolder;
+import gregtech.common.blocks.BlockBoilerCasing;
 import gregtech.common.blocks.BlockFireboxCasing;
+import gregtech.common.blocks.BlockGlassCasing;
 import gregtech.common.blocks.BlockMetalCasing;
 import gregtech.common.blocks.MetaBlocks;
 
+import kono.ceu.gtconsolidate.api.capability.impl.ExtendedSteamMultiWorkable;
 import kono.ceu.gtconsolidate.api.util.mixinhelper.MultiblockDisplayTextMixinHelper;
 
 public class MetaTileEntitySteamAlloyKiln extends RecipeMapSteamMultiblockController {
@@ -48,7 +51,7 @@ public class MetaTileEntitySteamAlloyKiln extends RecipeMapSteamMultiblockContro
 
     public MetaTileEntitySteamAlloyKiln(ResourceLocation metaTileEntityId) {
         super(metaTileEntityId, RecipeMaps.ALLOY_SMELTER_RECIPES, CONVERSION_RATE);
-        this.recipeMapWorkable = new ExtendedSteamMultiWorkable(this, CONVERSION_RATE);
+        this.recipeMapWorkable = new ExtendedSteamMultiWorkable(this, CONVERSION_RATE, ParallelLogicType.MULTIPLY);
         this.recipeMapWorkable.setParallelLimit(MAX_PARALLELS);
     }
 
@@ -62,7 +65,7 @@ public class MetaTileEntitySteamAlloyKiln extends RecipeMapSteamMultiblockContro
     protected BlockPattern createStructurePattern() {
         return FactoryBlockPattern.start()
                 .aisle("XXX", "CCC", "CCC")
-                .aisle("XXX", "C#C", "CCC")
+                .aisle("XXX", "GPG", "CCC")
                 .aisle("XXX", "CSC", "CCC")
                 .where('S', selfPredicate())
                 .where('X', states(getFireboxState())
@@ -70,20 +73,38 @@ public class MetaTileEntitySteamAlloyKiln extends RecipeMapSteamMultiblockContro
                                 .setMaxGlobalLimited(3)))
                 .where('C', states(getCasingState()).setMinGlobalLimited(6)
                         .or(autoAbilities(false, false, true, true, false)))
+                .where('G', states(getGlassState()))
+                .where('P', states(getPipeState()))
                 .where('#', any())
                 .build();
     }
 
-    public IBlockState getCasingState() {
+    private IBlockState getCasingState() {
         return ConfigHolder.machines.steelSteamMultiblocks ?
                 MetaBlocks.METAL_CASING.getState(BlockMetalCasing.MetalCasingType.STEEL_SOLID) :
                 MetaBlocks.METAL_CASING.getState(BlockMetalCasing.MetalCasingType.BRONZE_BRICKS);
     }
 
-    public IBlockState getFireboxState() {
+    private IBlockState getFireboxState() {
         return ConfigHolder.machines.steelSteamMultiblocks ?
                 MetaBlocks.BOILER_FIREBOX_CASING.getState(BlockFireboxCasing.FireboxCasingType.STEEL_FIREBOX) :
                 MetaBlocks.BOILER_FIREBOX_CASING.getState(BlockFireboxCasing.FireboxCasingType.BRONZE_FIREBOX);
+    }
+
+    private IBlockState getPipeState() {
+        return ConfigHolder.machines.steelSteamMultiblocks ?
+                MetaBlocks.BOILER_CASING.getState(BlockBoilerCasing.BoilerCasingType.STEEL_PIPE) :
+                MetaBlocks.BOILER_CASING.getState(BlockBoilerCasing.BoilerCasingType.BRONZE_PIPE);
+    }
+
+    private IBlockState[] getGlassState() {
+        List<IBlockState> glassStates = new ArrayList<>();
+        glassStates.add(Blocks.GLASS.getDefaultState());
+        for (int i = 0; i < 16; i++) {
+            glassStates.add(Blocks.STAINED_GLASS.getStateFromMeta(i));
+        }
+        glassStates.add(MetaBlocks.TRANSPARENT_CASING.getState(BlockGlassCasing.CasingType.TEMPERED_GLASS));
+        return glassStates.toArray(new IBlockState[0]);
     }
 
     private boolean isFireboxPart(IMultiblockPart sourcePart) {
@@ -168,32 +189,6 @@ public class MetaTileEntitySteamAlloyKiln extends RecipeMapSteamMultiblockContro
             if (GTValues.RNG.nextBoolean()) {
                 VanillaParticleEffects.defaultFrontEffect(this, 0.5F, EnumParticleTypes.SMOKE_NORMAL);
             }
-        }
-    }
-
-    public static class ExtendedSteamMultiWorkable extends SteamMultiWorkable {
-
-        public ExtendedSteamMultiWorkable(RecipeMapSteamMultiblockController tileEntity, double conversionRate) {
-            super(tileEntity, conversionRate);
-        }
-
-        @Override
-        public long getMaxVoltage() {
-            return GTValues.V[GTValues.HV];
-        }
-
-         @Override
-         protected long getMaxParallelVoltage() {
-            return GTValues.V[GTValues.HV];
-         }
-
-
-        @Override
-        public void applyParallelBonus(@NotNull RecipeBuilder<?> builder) {
-            int currentRecipeEU = builder.getEUt();
-            int currentRecipeDuration = builder.getDuration() / getParallelLimit();
-            builder.EUt((int) Math.min(32.0, Math.ceil(currentRecipeEU * 1.33)))
-                    .duration((int) (currentRecipeDuration * 1.5));
         }
     }
 }
