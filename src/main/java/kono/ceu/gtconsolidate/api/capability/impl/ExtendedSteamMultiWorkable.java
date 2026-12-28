@@ -35,11 +35,9 @@ public class ExtendedSteamMultiWorkable extends SteamMultiWorkable {
 
     @Override
     public void applyParallelBonus(@NotNull RecipeBuilder<?> builder) {
-        int parallel = Math.max(1, parallelRecipesPerformed);
-
         builder.EUt((int) Math.min(
                 getMaxVoltage(),
-                Math.ceil(builder.getEUt() * 1.5 / parallel)))
+                Math.ceil(builder.getEUt() * 1.5)))
                 .duration((int) Math.ceil(builder.getDuration() * 1.5));
     }
 }

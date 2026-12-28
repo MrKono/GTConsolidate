@@ -15,6 +15,8 @@ import kono.ceu.gtconsolidate.common.metatileentities.multi.electric.*;
 import kono.ceu.gtconsolidate.common.metatileentities.multi.multiblockpart.*;
 import kono.ceu.gtconsolidate.common.metatileentities.multi.primitive.MetaTileEntityIndustrialBrickedBlastFurnace;
 import kono.ceu.gtconsolidate.common.metatileentities.multi.primitive.MetaTileEntityIndustrialCokeOven;
+import kono.ceu.gtconsolidate.common.metatileentities.multi.steam.MetaTIleEntitySteamPress;
+import kono.ceu.gtconsolidate.common.metatileentities.multi.steam.MetaTileEntitySteamAlloyKiln;
 import kono.ceu.gtconsolidate.common.metatileentities.multi.tank.*;
 
 public class GTConsolidateMetaTileEntity {
@@ -41,6 +43,10 @@ public class GTConsolidateMetaTileEntity {
     // Primitive
     public static MetaTileEntityIndustrialBrickedBlastFurnace INDUSTRIAL_BBF;
     public static MetaTileEntityIndustrialCokeOven INDUSTRIAL_COKE_OVEN;
+
+    // Steam
+    public static MetaTileEntitySteamAlloyKiln STEAM_ALLOY_KILN;
+    public static MetaTIleEntitySteamPress STEAM_PRESS;
 
     // Multiblock Part
     public static final MetaTileEntityFilteredItemBus[] FILTERED_ITEM_INPUT = new MetaTileEntityFilteredItemBus[GTValues.UHV +
@@ -151,6 +157,11 @@ public class GTConsolidateMetaTileEntity {
 
         COA_ADVANCED = registerMetaTileEntity(id + 36, new MetaTileEntityCoAAdvanced(
                 modId("component_assembly_line_mk_ii")));
+
+        STEAM_ALLOY_KILN = registerMetaTileEntity(id + 37, new MetaTileEntitySteamAlloyKiln(
+                modId("steam_alloy_kiln")));
+        STEAM_PRESS = registerMetaTileEntity(id + 38, new MetaTIleEntitySteamPress(
+                modId("steam_press")));
     }
 
     public static void registerMultiblockPart() {
