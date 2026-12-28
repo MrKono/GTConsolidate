@@ -1,23 +1,22 @@
 package kono.ceu.gtconsolidate.common.metatileentities;
 
-import static gregtech.api.util.GTUtility.gregtechId;
-import static gregtech.common.metatileentities.MetaTileEntities.*;
+import static gregtech.common.metatileentities.MetaTileEntities.registerMetaTileEntity;
 import static kono.ceu.gtconsolidate.api.util.GTConsolidateValues.modId;
 
 import gregtech.api.GTValues;
 import gregtech.api.GregTechAPI;
-import gregtech.common.metatileentities.multi.multiblockpart.MetaTileEntityLaserHatch;
 import gregtech.common.metatileentities.multi.multiblockpart.MetaTileEntityRotorHolder;
 
 import kono.ceu.gtconsolidate.GTConsolidateConfig;
 import kono.ceu.gtconsolidate.api.util.Mods;
 import kono.ceu.gtconsolidate.common.metatileentities.multi.electric.*;
-import kono.ceu.gtconsolidate.common.metatileentities.multi.multiblockpart.*;
+import kono.ceu.gtconsolidate.common.metatileentities.multi.multiblockpart.MetaTileEntityFilteredItemBus;
+import kono.ceu.gtconsolidate.common.metatileentities.multi.multiblockpart.MetaTileEntityMoreParallelHatch;
+import kono.ceu.gtconsolidate.common.metatileentities.multi.multiblockpart.MetaTileEntityPowerEnhancedRotorHolder;
+import kono.ceu.gtconsolidate.common.metatileentities.multi.multiblockpart.MetaTileEntitySpeedEnhancedRotorHolder;
 import kono.ceu.gtconsolidate.common.metatileentities.multi.primitive.MetaTileEntityIndustrialBrickedBlastFurnace;
 import kono.ceu.gtconsolidate.common.metatileentities.multi.primitive.MetaTileEntityIndustrialCokeOven;
-import kono.ceu.gtconsolidate.common.metatileentities.multi.steam.MetaTIleEntitySteamPress;
 import kono.ceu.gtconsolidate.common.metatileentities.multi.steam.MetaTileEntitySteamAlloyKiln;
-import kono.ceu.gtconsolidate.common.metatileentities.multi.tank.*;
 
 public class GTConsolidateMetaTileEntity {
 
@@ -28,7 +27,6 @@ public class GTConsolidateMetaTileEntity {
     public static final MetaTileEntityParallelizedAssemblyLine[] PARALLELIZED_ASSEMBLY_LINE = new MetaTileEntityParallelizedAssemblyLine[3];
     public static MetaTileLargeGreenHouse LARGE_GREENHOUSE;
     public static MetaTileEntityComponentAssemblyLine COMPONENT_ASSEMBLY_LINE;
-    public static MetaTileEntityCoAAdvanced COA_ADVANCED;
     public static MetaTileEntityMegaFurnace MEGA_FURNACE;
     public static MetaTileEntityParallelizedSawmill PARALLELIZED_SAWMILL;
     public static MetaTileEntityTurboBlastFurnace TURBO_BLAST_FURNACE;
@@ -36,9 +34,6 @@ public class GTConsolidateMetaTileEntity {
     public static MetaTileEntityCircuitFactory CIRCUIT_FACTORY;
     public static MetaTileEntityExtendedProcessingArray[] EXTENDED_PROCESSING_ARRAY = new MetaTileEntityExtendedProcessingArray[3];
     public static MetaTileEntityOreFactory[] ORE_FACTORY = new MetaTileEntityOreFactory[2];
-    public static MetaTileEntityMultiblockLargeTank[] MULTIBLOCK_LARGE_TANK = new MetaTileEntityMultiblockLargeTank[10];
-    public static MetaTileEntityTreeFarm TREE_FARM;
-    public static MetaTileEntityParallelizedImplosionCompressor PARALLELIZED_IC;
 
     // Primitive
     public static MetaTileEntityIndustrialBrickedBlastFurnace INDUSTRIAL_BBF;
@@ -46,7 +41,6 @@ public class GTConsolidateMetaTileEntity {
 
     // Steam
     public static MetaTileEntitySteamAlloyKiln STEAM_ALLOY_KILN;
-    public static MetaTIleEntitySteamPress STEAM_PRESS;
 
     // Multiblock Part
     public static final MetaTileEntityFilteredItemBus[] FILTERED_ITEM_INPUT = new MetaTileEntityFilteredItemBus[GTValues.UHV +
@@ -58,20 +52,10 @@ public class GTConsolidateMetaTileEntity {
             1];
     public static final MetaTileEntitySpeedEnhancedRotorHolder[] ROTOR_HOLDER_SPEEDED = new MetaTileEntitySpeedEnhancedRotorHolder[GTValues.V.length -
             1];
-    public static MetaTileEntityAdvancedTankValve ADVANCED_TANK_VALVE;
-    public static MetaTileEntityQuadrupleTankValve QUADRUPLE_TANK_VALVE;
-    public static MetaTileEntityNonupleTankValve NONUPLE_TANK_VALVE;
-    public static MetaTileEntityIntakeHatch[] INTAKE_HATCH = new MetaTileEntityIntakeHatch[11];
-    public static MetaTileEntityAdvancedIntakeHatch[] ADVANCED_INTAKE_HATCH = new MetaTileEntityAdvancedIntakeHatch[11];
-    public static MetaTileEntityPassthroughHatchLaser[] PASSTHROUGH_HATCH_LASER = new MetaTileEntityPassthroughHatchLaser[10]; // IV+
-
-    // Creative
-    public static MetaTileEntityCreativeRotorHolder CREATIVE_ROTOR_HOLDER;
 
     public static void init() {
         registerMultiMachine();
         registerMultiblockPart();
-        registerCEuPart();
     }
 
     public static void registerMultiMachine() {
@@ -142,26 +126,9 @@ public class GTConsolidateMetaTileEntity {
                 modId("ore_factory"), false));
         ORE_FACTORY[1] = registerMetaTileEntity(id + 23, new MetaTileEntityOreFactory(
                 modId("industrial_ore_factory"), true));
-        // Multiblock Large Tank
-        for (int i = 0; i < MULTIBLOCK_LARGE_TANK.length; i++) {
-            String voltageName = GTValues.VN[i].toLowerCase();
-            MULTIBLOCK_LARGE_TANK[i] = registerMetaTileEntity(id + 24 + i, new MetaTileEntityMultiblockLargeTank(
-                    modId("multiblock_large_tank." + voltageName), i));
-        }
-        // next -> id + 34
-        TREE_FARM = registerMetaTileEntity(id + 34, new MetaTileEntityTreeFarm(
-                modId("tree_farm")));
-
-        PARALLELIZED_IC = registerMetaTileEntity(id + 35, new MetaTileEntityParallelizedImplosionCompressor(
-                modId("quantum_compressor")));
-
-        COA_ADVANCED = registerMetaTileEntity(id + 36, new MetaTileEntityCoAAdvanced(
-                modId("component_assembly_line_mk_ii")));
-
-        STEAM_ALLOY_KILN = registerMetaTileEntity(id + 37, new MetaTileEntitySteamAlloyKiln(
+        // Steam Alloy Kiln
+        STEAM_ALLOY_KILN = registerMetaTileEntity(id + 24, new MetaTileEntitySteamAlloyKiln(
                 modId("steam_alloy_kiln")));
-        STEAM_PRESS = registerMetaTileEntity(id + 38, new MetaTIleEntitySteamPress(
-                modId("steam_press")));
     }
 
     public static void registerMultiblockPart() {
@@ -230,60 +197,6 @@ public class GTConsolidateMetaTileEntity {
                         new MetaTileEntitySpeedEnhancedRotorHolder(
                                 modId("speed_enhanced_rotor_holder." + GTValues.VN[i + 1].toLowerCase()), i + 1));
             }
-        }
-
-        id = id + ROTOR_HOLDER_SPEEDED.length;
-        ADVANCED_TANK_VALVE = registerMetaTileEntity(id + 1, new MetaTileEntityAdvancedTankValve(
-                modId("advanced_tank_valve")));
-        QUADRUPLE_TANK_VALVE = registerMetaTileEntity(id + 2, new MetaTileEntityQuadrupleTankValve(
-                modId("advanced_tank_valve_4")));
-        NONUPLE_TANK_VALVE = registerMetaTileEntity(id + 3, new MetaTileEntityNonupleTankValve(
-                modId("advanced_tank_valve_9")));
-
-        CREATIVE_ROTOR_HOLDER = registerMetaTileEntity(id + 4,
-                new MetaTileEntityCreativeRotorHolder(modId("creative_rotor_holder")));
-        id = id + 5;
-        for (int i = 0; i < INTAKE_HATCH.length; i++) {
-            INTAKE_HATCH[i] = registerMetaTileEntity(id + i, new MetaTileEntityIntakeHatch(
-                    modId("intake_hatch." + i), i));
-        }
-        id = id + INTAKE_HATCH.length;
-        for (int i = 0; i < ADVANCED_INTAKE_HATCH.length; i++) {
-            ADVANCED_INTAKE_HATCH[i] = registerMetaTileEntity(id + i, new MetaTileEntityAdvancedIntakeHatch(
-                    modId("advanced_intake_hatch." + i), i));
-        }
-        id = id + ADVANCED_INTAKE_HATCH.length;
-
-        int endPos = GregTechAPI.isHighTier() ? PASSTHROUGH_HATCH_LASER.length - 1 :
-                Math.min(PASSTHROUGH_HATCH_LASER.length - 1, GTValues.UHV - GTValues.IV);
-        for (int i = 0; i < endPos; i++) {
-            int v = i + GTValues.IV;
-            PASSTHROUGH_HATCH_LASER[i] = registerMetaTileEntity(id + i, new MetaTileEntityPassthroughHatchLaser(
-                    modId("passthrough_hatch.laser." + GTValues.VN[v].toLowerCase()), v));
-        }
-        if (!GregTechAPI.isHighTier() && GTConsolidateConfig.ceuOverride.addUHVLasers) {
-            PASSTHROUGH_HATCH_LASER[4] = registerMetaTileEntity(id + 4, new MetaTileEntityPassthroughHatchLaser(
-                    modId("passthrough_hatch.laser." + GTValues.VN[GTValues.UHV].toLowerCase()), GTValues.UHV));
-        }
-
-        id = id + PASSTHROUGH_HATCH_LASER.length;
-    }
-
-    public static void registerCEuPart() {
-        if (!GregTechAPI.isHighTier() && GTConsolidateConfig.ceuOverride.addUHVLasers) {
-            String voltageName = GTValues.VN[GTValues.UHV].toLowerCase();
-            LASER_INPUT_HATCH_256[4] = registerMetaTileEntity(1424, new MetaTileEntityLaserHatch(
-                    gregtechId("laser_hatch.target_256a." + voltageName), false, GTValues.UHV, 256));
-            LASER_OUTPUT_HATCH_256[4] = registerMetaTileEntity(1433, new MetaTileEntityLaserHatch(
-                    gregtechId("laser_hatch.source_256a." + voltageName), true, GTValues.UHV, 256));
-            LASER_INPUT_HATCH_1024[4] = registerMetaTileEntity(1442, new MetaTileEntityLaserHatch(
-                    gregtechId("laser_hatch.target_1024a." + voltageName), false, GTValues.UHV, 1024));
-            LASER_OUTPUT_HATCH_1024[4] = registerMetaTileEntity(1451, new MetaTileEntityLaserHatch(
-                    gregtechId("laser_hatch.source_1024a." + voltageName), true, GTValues.UHV, 1024));
-            LASER_INPUT_HATCH_4096[4] = registerMetaTileEntity(1460, new MetaTileEntityLaserHatch(
-                    gregtechId("laser_hatch.target_4096a." + voltageName), false, GTValues.UHV, 4096));
-            LASER_OUTPUT_HATCH_4096[4] = registerMetaTileEntity(1469, new MetaTileEntityLaserHatch(
-                    gregtechId("laser_hatch.source_4096a." + voltageName), true, GTValues.UHV, 4096));
         }
     }
 }
