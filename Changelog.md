@@ -1,4 +1,13 @@
 ## Changelog
+### 1.1.6.1-beta
+- **Fix** Absolute Freezer recipes using Liquid Cryotheum randomly disappearing
+  on each launch (#77).
+- **Change** Absolute Freezer recipes that require an extra fluid such as
+  Liquid Cryotheum now run at UV instead of UEV, and are preferred over the
+  refrigerant-free variant when both can run.
+
+---
+
 ### 1.1.6-beta
 - **Add** _Component Assembly Line Mark 2_.
 - **Fix** some issues.
