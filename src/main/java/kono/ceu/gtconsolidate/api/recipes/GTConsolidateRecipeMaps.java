@@ -13,6 +13,7 @@ import gregtech.core.sound.GTSoundEvents;
 import crafttweaker.annotations.ZenRegister;
 import kono.ceu.gtconsolidate.api.recipes.builder.CircuitFactoryRecipeBuilder;
 import kono.ceu.gtconsolidate.api.recipes.builder.CoARecipeBuilder;
+import kono.ceu.gtconsolidate.api.recipes.machine.RecipeMapAbsoluteVacuum;
 import kono.ceu.gtconsolidate.api.recipes.machine.RecipeMapCircuitFactory;
 import kono.ceu.gtconsolidate.api.recipes.machine.RecipeMapCoA;
 import stanhebben.zenscript.annotations.ZenClass;
@@ -41,7 +42,7 @@ public class GTConsolidateRecipeMaps {
                     .setSound(GTSoundEvents.FURNACE);
 
     @ZenProperty
-    public static final RecipeMap<SimpleRecipeBuilder> ABSOLUTE_VACUUM_RECIPE = new RecipeMap<>(
+    public static final RecipeMap<SimpleRecipeBuilder> ABSOLUTE_VACUUM_RECIPE = new RecipeMapAbsoluteVacuum<>(
             "absolute_vacuum_recipe",
             3, 3, 3, 3, new SimpleRecipeBuilder().duration(1).EUt(VA[UEV]), false)
                     .setSound(GTSoundEvents.COOLING);

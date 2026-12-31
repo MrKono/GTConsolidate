@@ -1,7 +1,12 @@
 package kono.ceu.gtconsolidate.common;
 
-import java.util.HashMap;
-import java.util.Map;
+import static gregtech.api.GTValues.UEV;
+import static gregtech.api.GTValues.UV;
+import static gregtech.api.GTValues.VA;
+
+import java.util.Comparator;
+import java.util.List;
+import java.util.stream.Collectors;
 
 import net.minecraftforge.fluids.Fluid;
 import net.minecraftforge.fluids.FluidStack;
@@ -48,32 +53,38 @@ public class RecipeMapModify {
                     .inputs(builder.getInputs().toArray(new GTRecipeInput[0]))
                     .outputs(builder.getOutputs())
                     .chancedOutputs(builder.getChancedOutputs());
-            // Remove Liquid Helium from input
-            if (!builder.getFluidInputs().isEmpty()) {
-                Map<Fluid, Integer> inputFluidMap = new HashMap<>();
-                builder.getFluidInputs().forEach(fluid -> {
-                    inputFluidMap.put(fluid.getInputFluidStack().getFluid(), fluid.getAmount());
-                });
-                for (Fluid fluid : inputFluidMap.keySet()) {
-                    if (!fluid.equals(Materials.Helium.getFluid(FluidStorageKeys.LIQUID))) {
-                        vfBuilder.fluidInputs(new FluidStack(fluid, inputFluidMap.get(fluid)));
-                    }
-                }
-            }
+            // Remove Liquid Helium from input, keeping every other fluid (e.g. cryotheum).
+            // The order must be deterministic and put non-molten fluids first: GTCEu registers a
+            // recipe by its exact input sequence and rejects it when an already registered recipe
+            // is a prefix of that sequence, so "mold + molten + cryotheum" is rejected after
+            // "mold + molten" (the liquid-helium recipe with the helium removed), while
+            // "mold + cryotheum + molten" registers fine. Iterating a HashMap made this depend
+            // on the launch, so those recipes randomly disappeared.
+            Fluid liquidHelium = Materials.Helium.getFluid(FluidStorageKeys.LIQUID);
+            List<GTRecipeInput> fluidInputs = builder.getFluidInputs().stream()
+                    .filter(input -> !input.getInputFluidStack().getFluid().equals(liquidHelium))
+                    .sorted(Comparator
+                            .comparing((GTRecipeInput input) -> isMolten(input.getInputFluidStack().getFluid()))
+                            .thenComparing(input -> input.getInputFluidStack().getFluid().getName()))
+                    .map(input -> input.copyWithAmount(input.getAmount()))
+                    .collect(Collectors.toList());
+            vfBuilder.fluidInputs(fluidInputs);
+            // A recipe that still needs an extra fluid on top of the material being cooled
+            // (e.g. cryotheum) runs two voltage tiers cheaper than the refrigerant-free one.
+            vfBuilder.EUt(fluidInputs.size() >= 2 ? VA[UV] : VA[UEV]);
             // Remove Helium from output
-            if (!builder.getFluidOutputs().isEmpty()) {
-                Map<Fluid, Integer> outputFluidMap = new HashMap<>();
-                builder.getFluidOutputs().forEach(fluid -> {
-                    outputFluidMap.put(fluid.getFluid(), fluid.amount);
-                });
-                for (Fluid fluid : outputFluidMap.keySet()) {
-                    if (!fluid.equals(Materials.Helium.getFluid(FluidStorageKeys.GAS))) {
-                        vfBuilder.fluidOutputs(new FluidStack(fluid, outputFluidMap.get(fluid)));
-                    }
-                }
-            }
+            Fluid helium = Materials.Helium.getFluid(FluidStorageKeys.GAS);
+            List<FluidStack> fluidOutputs = builder.getFluidOutputs().stream()
+                    .filter(fluid -> !fluid.getFluid().equals(helium))
+                    .map(FluidStack::copy)
+                    .collect(Collectors.toList());
+            vfBuilder.fluidOutputs(fluidOutputs);
             vfBuilder.buildAndRegister();
         });
+    }
+
+    private static boolean isMolten(Fluid fluid) {
+        return fluid.getName().startsWith("molten.");
     }
 
     public static void modifyRecipeBuildLow() {
